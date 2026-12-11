@@ -11,14 +11,12 @@ from django.db import connection, transaction
 from pytest_django import Settings
 from requests import PreparedRequest
 
-from accounts.models import User
 from deadlines.models import Deadline, Reminder, ReminderStatus
 from deadlines.services import DeadlineService
 from deliveries.models import Delivery, DeliveryStatus
 from deliveries.services import DeliveryService, RetryLater
 from deliveries.tasks import send_delivery
 from matter_deadlines.celery import app as celery_app
-from matters.services import MatterService
 
 MESSAGES_URL = "http://localhost:8080/v1/messages"
 FIVE_DAY_REMINDERS_DUE = datetime.datetime(2026, 12, 23, 9, 0, tzinfo=datetime.UTC)
@@ -49,21 +47,6 @@ def provider() -> Iterator[responses.RequestsMock]:
     """Fake the provider's HTTP API. Each test registers the replies it needs."""
     with responses.RequestsMock(assert_all_requests_are_fired=False) as mock:
         yield mock
-
-
-@pytest.fixture
-def christmas_deadline(priya: User, tom: User) -> Deadline:
-    """The scenario: Priya and Tom on a matter, with the New Year deadline on it."""
-    matter = MatterService.create_matter(
-        owner=priya,
-        reference="HF-2026-0142",
-        title="Acme Ltd v Northwind plc",
-        jurisdiction="england-and-wales",
-        member_ids=[tom.id],
-    )
-    return DeadlineService.create_deadline(
-        matter=matter, title="File defence", nominal_date=datetime.date(2027, 1, 1)
-    )
 
 
 def priya_delivery(deadline: Deadline) -> Delivery:

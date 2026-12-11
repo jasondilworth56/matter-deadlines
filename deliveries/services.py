@@ -1,13 +1,14 @@
 import datetime
 import random
 import uuid
+from typing import Any
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 
 from deadlines.models import Reminder, ReminderStatus
 
-from .errors import RetryLater
-from .models import Delivery, DeliveryStatus
+from .errors import RetryLater, UnknownDeliveryError
+from .models import Delivery, DeliveryStatus, WebhookEvent, WebhookEventType
 from .provider_client import ProviderClient, SendResult
 from .transitions import FINAL_STATUSES, DeliveryTransitions
 
@@ -142,3 +143,41 @@ class DeliveryService:
         from .tasks import send_delivery
 
         transaction.on_commit(lambda: send_delivery.delay(str(delivery_id)))
+
+
+class WebhookService:
+    """Records the provider's status callbacks and moves each delivery forward."""
+
+    STATUS_FOR_EVENT: dict[str, str] = {
+        WebhookEventType.SENT: DeliveryStatus.ACCEPTED,
+        WebhookEventType.DELIVERED: DeliveryStatus.DELIVERED,
+        WebhookEventType.BOUNCED: DeliveryStatus.BOUNCED,
+        WebhookEventType.FAILED: DeliveryStatus.FAILED,
+    }
+
+    @classmethod
+    @transaction.atomic
+    def record_webhook_event(
+        cls,
+        *,
+        event_id: str,
+        event_type: str,
+        client_reference: uuid.UUID,
+        message_id: str,
+        payload: dict[str, Any],
+    ) -> None:
+        """Store one callback and move its delivery forward. A repeated event ID changes nothing."""
+        delivery = Delivery.objects.select_for_update().filter(id=client_reference).first()
+        if delivery is None:
+            raise UnknownDeliveryError(f"No delivery has the client reference {client_reference}.")
+        try:
+            with transaction.atomic():
+                WebhookEvent.objects.create(
+                    event_id=event_id, delivery=delivery, event_type=event_type, payload=payload
+                )
+        except IntegrityError:
+            return
+        if delivery.provider_message_id is None:
+            delivery.provider_message_id = message_id
+        DeliveryTransitions.move(delivery, cls.STATUS_FOR_EVENT[event_type])
+        delivery.save()

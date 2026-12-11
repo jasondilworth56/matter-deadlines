@@ -11,9 +11,9 @@ ENV UV_PYTHON_DOWNLOADS=never \
 WORKDIR /app
 
 COPY pyproject.toml uv.lock .python-version ./
-RUN uv sync --frozen --no-dev
+RUN uv sync --frozen
 
 COPY . .
 
-RUN useradd --create-home app
+RUN useradd --create-home app && chown app /app
 USER app

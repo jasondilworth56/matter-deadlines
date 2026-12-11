@@ -47,6 +47,14 @@ class WorkingDayCalendar:
             day += datetime.timedelta(days=1)
         return RolledDate(date=day, skipped=tuple(skipped))
 
+    def working_days_before(self, day: datetime.date, count: int) -> datetime.date:
+        """Return the working day `count` working days before `day`. A count of 0 gives `day`."""
+        while count > 0:
+            day -= datetime.timedelta(days=1)
+            if self._skipped_day(day) is None:
+                count -= 1
+        return day
+
     def _skipped_day(self, day: datetime.date) -> SkippedDay | None:
         """Return why `day` is not a working day, or None if it is one."""
         self._check_covered(day)

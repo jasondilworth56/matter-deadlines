@@ -90,3 +90,38 @@ def test_a_roll_into_an_uncovered_year_is_rejected() -> None:
 
     with pytest.raises(CalendarNotCoveredError, match="in 2028"):
         calendar.next_working_day(datetime.date(2027, 12, 31))
+
+
+def christmas_calendar() -> WorkingDayCalendar:
+    """England and Wales over Christmas 2026, as GOV.UK lists it."""
+    return WorkingDayCalendar(
+        division="england-and-wales",
+        holidays={
+            datetime.date(2026, 12, 25): "Christmas Day",
+            datetime.date(2026, 12, 28): "Boxing Day",
+            NEW_YEAR: "New Year’s Day",
+        },
+    )
+
+
+@pytest.mark.parametrize(
+    ("offset_days", "expected"),
+    [
+        pytest.param(0, datetime.date(2027, 1, 4), id="offset 0 is the day itself"),
+        pytest.param(1, datetime.date(2026, 12, 31), id="offset 1 skips New Year and the weekend"),
+        pytest.param(5, datetime.date(2026, 12, 23), id="offset 5 skips Christmas and Boxing Day"),
+    ],
+)
+def test_working_days_before_counts_back_working_days_only(
+    offset_days: int, expected: datetime.date
+) -> None:
+    """Reminder offsets count working days back from the effective date."""
+    assert christmas_calendar().working_days_before(datetime.date(2027, 1, 4), offset_days) == (
+        expected
+    )
+
+
+def test_working_days_before_into_an_uncovered_year_is_rejected() -> None:
+    """Counting back past the first covered year is refused, not guessed."""
+    with pytest.raises(CalendarNotCoveredError, match="in 2026"):
+        calendar_for("england-and-wales").working_days_before(datetime.date(2027, 1, 4), 2)

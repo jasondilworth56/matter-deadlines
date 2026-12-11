@@ -8,7 +8,7 @@ Legal matter deadlines, rolled to UK working days, with reminders sent exactly o
 docker compose up
 ```
 
-This command needs no keys and no manual steps. It starts Postgres, Redis, the web API, the Celery worker, Celery beat and the fake provider. A one-shot `migrate` service runs the migrations before the app services start. The web service is ready when `http://localhost:8000/healthz` returns 200.
+This command needs no keys and no manual steps. It starts Postgres, Redis, the web API, the Celery worker, Celery beat and the fake provider. A one-shot `migrate` service runs the migrations before the app services start. It then fetches the UK bank holidays from GOV.UK, and beat fetches them again every day at 03:00. A migration loads a bundled snapshot first, so the calendar works when GOV.UK is down. The web service is ready when `http://localhost:8000/healthz` returns 200.
 
 The secrets in `compose.yaml` are dev-only. The settings refuse them when `DEBUG` is `False`.
 

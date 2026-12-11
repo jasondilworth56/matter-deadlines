@@ -13,6 +13,8 @@ FINAL_STATUSES = frozenset(
 class DeliveryTransitions:
     """The one table of the status changes that a delivery may make."""
 
+    # The provider can take a message while our call to it times out. Its callbacks can
+    # then reach a delivery that is still sending or retrying, or that we marked failed.
     ALLOWED: dict[str, frozenset[str]] = {
         DeliveryStatus.PENDING: frozenset({DeliveryStatus.SENDING}),
         DeliveryStatus.SENDING: frozenset(
@@ -20,10 +22,24 @@ class DeliveryTransitions:
                 DeliveryStatus.SENDING,
                 DeliveryStatus.RETRYING,
                 DeliveryStatus.ACCEPTED,
+                DeliveryStatus.DELIVERED,
+                DeliveryStatus.BOUNCED,
                 DeliveryStatus.FAILED,
             }
         ),
-        DeliveryStatus.RETRYING: frozenset({DeliveryStatus.SENDING}),
+        DeliveryStatus.RETRYING: frozenset(
+            {
+                DeliveryStatus.SENDING,
+                DeliveryStatus.ACCEPTED,
+                DeliveryStatus.DELIVERED,
+                DeliveryStatus.BOUNCED,
+                DeliveryStatus.FAILED,
+            }
+        ),
+        DeliveryStatus.ACCEPTED: frozenset(
+            {DeliveryStatus.DELIVERED, DeliveryStatus.BOUNCED, DeliveryStatus.FAILED}
+        ),
+        DeliveryStatus.FAILED: frozenset({DeliveryStatus.DELIVERED, DeliveryStatus.BOUNCED}),
     }
 
     @classmethod

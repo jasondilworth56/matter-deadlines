@@ -14,6 +14,32 @@ The secrets in `compose.yaml` are dev-only. The settings refuse them when `DEBUG
 
 The API docs are at `http://localhost:8000/api/docs/`. They work offline. Put a token in "Authorize" as `Token <key>`.
 
+## Demo users
+
+Compose runs in demo mode. After the migrations, the `migrate` service seeds five users of the fictional firm Harrow & Finch LLP, and the Christmas scenario. A second start adds nothing.
+
+| User | Role | Matters |
+|---|---|---|
+| `fiona` | Supervising partner, Edinburgh | Owner of both matters |
+| `priya` | Associate solicitor, London | Member of both matters |
+| `tom` | Paralegal, London | Member of the London matter |
+| `martin` | Risk and compliance manager | None |
+| `dev` | Platform engineer | None |
+
+Every demo user has the password `harrow-finch-demo`. To get a token, send the username and password to the token endpoint:
+
+```sh
+curl -s -X POST localhost:8000/api/auth/token/ \
+  -H 'Content-Type: application/json' \
+  -d '{"username": "priya", "password": "harrow-finch-demo"}'
+```
+
+The London matter `HF-2026-0142` has a "File defence" deadline on Fri 1 Jan 2027, which rolls to Mon 4 Jan. The Edinburgh matter `HF-2026-0158` has the same deadline, which rolls to Tue 5 Jan, because 4 Jan is a Scottish holiday. If 1 Jan 2027 is already in the past, the seed creates the matters without a deadline.
+
+Outside demo mode, the seed does nothing and the token endpoint returns 404.
+
+To add bulk rows for the query plans, run `docker compose exec web python manage.py seed_demo --bulk 1000`. Each bulk matter has 5 deadlines and 3 members. The 5-day reminders are marked as sent, with finished deliveries, so the worker does not send them.
+
 ## Run the tests
 
 ```sh

@@ -63,6 +63,8 @@ DATABASES = {
     }
 }
 
+CELERY_BROKER_URL = require_env("CELERY_BROKER_URL")
+
 AUTH_USER_MODEL = "accounts.User"
 
 AUTH_PASSWORD_VALIDATORS = [

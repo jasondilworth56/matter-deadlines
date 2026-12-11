@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Legal matter deadlines, rolled to UK working days, with reminders sent exactly once."
 requires-python = ">=3.13"
 dependencies = [
+    "celery[redis]>=5.7.0",
     "django>=6.1.4",
     "djangorestframework>=3.18.3",
     "psycopg[binary]>=3.3.10",
@@ -16,6 +17,7 @@ package = false
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "pytest-django>=4.14.0",
     "responses>=0.26.3",
     "ruff>=0.17.7",
 ]
@@ -28,3 +30,6 @@ select = ["E", "F", "W", "I", "B", "UP", "DJ"]
 
 [tool.ruff.lint.per-file-ignores]
 "*/migrations/*" = ["E501"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "matter_deadlines.settings"

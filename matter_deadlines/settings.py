@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 
+from celery.schedules import crontab
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -78,6 +79,12 @@ DATABASES = {
 }
 
 CELERY_BROKER_URL = require_env("CELERY_BROKER_URL")
+CELERY_BEAT_SCHEDULE = {
+    "sync-bank-holidays": {
+        "task": "calendars.tasks.sync_bank_holidays",
+        "schedule": crontab(hour=3, minute=0),
+    },
+}
 
 PROBLEM_TYPE_BASE_URL = require_env("PROBLEM_TYPE_BASE_URL")
 
@@ -110,4 +117,11 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "0.1.0",
     "SWAGGER_UI_DIST": "SIDECAR",
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+}
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "root": {"handlers": ["console"], "level": "INFO"},
 }

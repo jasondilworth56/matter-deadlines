@@ -102,6 +102,7 @@ PROBLEM_TYPE_BASE_URL = require_env("PROBLEM_TYPE_BASE_URL")
 
 PROVIDER_BASE_URL = require_env("PROVIDER_BASE_URL")
 PROVIDER_API_KEY = require_secret("PROVIDER_API_KEY", debug=DEBUG)
+WEBHOOK_SECRET = require_secret("WEBHOOK_SECRET", debug=DEBUG)
 
 AUTH_USER_MODEL = "accounts.User"
 

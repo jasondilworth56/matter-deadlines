@@ -16,6 +16,7 @@ x-app: &app
     PROBLEM_TYPE_BASE_URL: http://localhost:8000/problems/
     PROVIDER_BASE_URL: http://provider:8080
     PROVIDER_API_KEY: insecure-dev-only-provider-key
+    WEBHOOK_SECRET: whsec_insecureDevOnlyWebhookSecretKey0
   depends_on:
     migrate:
       condition: service_completed_successfully

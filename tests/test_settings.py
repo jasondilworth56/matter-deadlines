@@ -20,6 +20,7 @@ def run_django_check(**env_overrides: str) -> subprocess.CompletedProcess[str]:
         "PROBLEM_TYPE_BASE_URL": "http://localhost:8000/problems/",
         "PROVIDER_BASE_URL": "http://localhost:8080",
         "PROVIDER_API_KEY": "test-provider-key",
+        "WEBHOOK_SECRET": "whsec_dGVzdC13ZWJob29rLXNlY3JldA==",
         "ALLOWED_HOSTS": "localhost",
         **env_overrides,
     }
@@ -75,3 +76,15 @@ def test_settings_refuse_a_dev_provider_key_when_debug_is_off() -> None:
 
     assert result.returncode != 0
     assert "PROVIDER_API_KEY" in result.stderr
+
+
+def test_settings_refuse_a_dev_webhook_secret_when_debug_is_off() -> None:
+    """The compose webhook secret is dev-only, so production mode refuses it."""
+    result = run_django_check(
+        DEBUG="False",
+        SECRET_KEY=REAL_SECRET_KEY,
+        WEBHOOK_SECRET="whsec_insecureDevOnlyWebhookSecretKey0",
+    )
+
+    assert result.returncode != 0
+    assert "WEBHOOK_SECRET" in result.stderr

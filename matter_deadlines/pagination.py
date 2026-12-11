@@ -2,7 +2,12 @@ from rest_framework.pagination import CursorPagination
 
 
 class CreatedAtCursorPagination(CursorPagination):
-    """Cursor pagination, newest first. A view sets `ordering` when it has no `created_at`."""
+    """Cursor pagination, newest first."""
 
     ordering = "-created_at"
-    page_size = 50
+
+
+class SendAtCursorPagination(CursorPagination):
+    """Cursor pagination in send order, for reminders."""
+
+    ordering = "send_at"

@@ -38,7 +38,7 @@ The London matter `HF-2026-0142` has a "File defence" deadline on Fri 1 Jan 2027
 
 Outside demo mode, the seed does nothing and the token endpoint returns 404.
 
-To add bulk rows for the query plans, run `docker compose exec web python manage.py seed_demo --bulk 1000`. Each bulk matter has 5 deadlines and 3 members. The 5-day reminders are marked as sent, with finished deliveries, so the worker does not send them.
+To add bulk rows for the query plans, run `docker compose exec web python manage.py seed_demo --bulk 1000`. Each bulk matter has 5 deadlines and 3 members. The 5-day reminders are marked as sent, with finished deliveries, so the worker does not send them. [`docs/query-plans.md`](docs/query-plans.md) shows the main query plans at 1,000 bulk matters.
 
 ## Run the tests
 

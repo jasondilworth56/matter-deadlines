@@ -21,3 +21,11 @@ def create_matter(client: APIClient, **overrides: Any) -> dict[str, Any]:
     response = client.post(MATTERS_URL, matter_body(**overrides), format="json")
     assert response.status_code == 201, response.json()
     return response.json()
+
+
+def create_deadline(client: APIClient, matter_id: str, **overrides: Any) -> dict[str, Any]:
+    """Create the Christmas scenario deadline through the API and return the response body."""
+    body = {"title": "File defence", "nominal_date": "2027-01-01", **overrides}
+    response = client.post(f"{MATTERS_URL}{matter_id}/deadlines/", body, format="json")
+    assert response.status_code == 201, response.json()
+    return response.json()

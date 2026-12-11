@@ -1,0 +1,30 @@
+[project]
+name = "matter-deadlines"
+version = "0.1.0"
+description = "Legal matter deadlines, rolled to UK working days, with reminders sent exactly once."
+requires-python = ">=3.13"
+dependencies = [
+    "django>=6.1.4",
+    "djangorestframework>=3.18.3",
+    "psycopg[binary]>=3.3.10",
+    "requests>=2.34.2",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "responses>=0.26.3",
+    "ruff>=0.17.7",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ"]
+
+[tool.ruff.lint.per-file-ignores]
+"*/migrations/*" = ["E501"]

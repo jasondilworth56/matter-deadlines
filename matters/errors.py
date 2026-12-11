@@ -9,6 +9,14 @@ class ReferenceInUseError(DomainError):
     status = 422
 
 
+class MatterFieldLockedError(DomainError):
+    """A matter's reference or jurisdiction cannot change once it has deadlines."""
+
+    problem_type = "matter-field-locked"
+    title = "Matter field locked"
+    status = 422
+
+
 class UnknownUsersError(DomainError):
     """A member list names a user who does not exist."""
 

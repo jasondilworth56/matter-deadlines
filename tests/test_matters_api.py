@@ -1,12 +1,13 @@
 from collections.abc import Callable
 
+import pytest
 from pytest_django import DjangoAssertNumQueries
 from rest_framework.test import APIClient
 
 from accounts.models import User
 from matters.models import Matter
 
-from .api_helpers import MATTERS_URL, create_matter, matter_body
+from .api_helpers import MATTERS_URL, create_deadline, create_matter, matter_body
 
 
 def test_creating_a_matter_makes_the_creator_owner_and_listed_users_members(
@@ -108,3 +109,38 @@ def test_matter_list_filters_by_status_and_jurisdiction(
     response = priya_client.get(MATTERS_URL, {"status": "open", "jurisdiction": "scotland"})
 
     assert [matter["reference"] for matter in response.json()["results"]] == ["HF-2"]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        pytest.param({"reference": "HF-2026-9999"}, id="reference"),
+        pytest.param({"jurisdiction": "scotland"}, id="jurisdiction"),
+    ],
+)
+def test_a_change_to_a_locked_field_after_the_matter_has_a_deadline_returns_422(
+    change: dict[str, str], priya: User, client_for: Callable[[User], APIClient]
+) -> None:
+    """A deadline was rolled with the matter's jurisdiction, so both fields lock."""
+    priya_client = client_for(priya)
+    matter = create_matter(priya_client)
+    create_deadline(priya_client, matter["id"])
+
+    response = priya_client.patch(f"{MATTERS_URL}{matter['id']}/", change)
+
+    assert response.status_code == 422
+    assert response.json()["type"].endswith("/matter-field-locked")
+    assert Matter.objects.get(id=matter["id"]).reference == "HF-2026-0142"
+
+
+def test_a_matter_without_deadlines_can_change_its_jurisdiction(
+    priya: User, client_for: Callable[[User], APIClient]
+) -> None:
+    """The lock starts with the first deadline, not at creation."""
+    priya_client = client_for(priya)
+    matter = create_matter(priya_client)
+
+    response = priya_client.patch(f"{MATTERS_URL}{matter['id']}/", {"jurisdiction": "scotland"})
+
+    assert response.status_code == 200
+    assert response.json()["jurisdiction"] == "scotland"

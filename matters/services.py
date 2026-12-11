@@ -5,7 +5,7 @@ from django.db import IntegrityError, transaction
 
 from accounts.models import User
 
-from .errors import ReferenceInUseError, UnknownUsersError
+from .errors import MatterFieldLockedError, ReferenceInUseError, UnknownUsersError
 from .models import Matter, MatterMembership, MembershipRole
 
 
@@ -48,6 +48,7 @@ class MatterService:
         jurisdiction: str | None = None,
     ) -> Matter:
         """Change the given fields of a matter. A field that is None stays as it is."""
+        cls._check_unlocked(matter, reference=reference, jurisdiction=jurisdiction)
         changes = {
             "title": title,
             "status": status,
@@ -59,6 +60,21 @@ class MatterService:
                 setattr(matter, field, value)
         cls._save_with_unique_reference(matter)
         return matter
+
+    @classmethod
+    def _check_unlocked(
+        cls, matter: Matter, *, reference: str | None, jurisdiction: str | None
+    ) -> None:
+        """Refuse a new reference or jurisdiction once the matter has deadlines."""
+        changed = [
+            field
+            for field, value in (("reference", reference), ("jurisdiction", jurisdiction))
+            if value is not None and value != getattr(matter, field)
+        ]
+        if changed and matter.deadlines.exists():
+            raise MatterFieldLockedError(
+                f"The matter has deadlines, so its {' and '.join(changed)} cannot change."
+            )
 
     @classmethod
     def _users_by_id(cls, user_ids: set[uuid.UUID]) -> list[User]:

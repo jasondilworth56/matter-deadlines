@@ -7,7 +7,7 @@ x-app: &app
   environment:
     DEBUG: "True"
     SECRET_KEY: django-insecure-dev-only-compose-secret-key
-    ALLOWED_HOSTS: localhost,127.0.0.1
+    ALLOWED_HOSTS: localhost,127.0.0.1,web
     POSTGRES_DB: matter_deadlines
     POSTGRES_USER: matter_deadlines
     POSTGRES_PASSWORD: matter_deadlines
@@ -73,6 +73,13 @@ services:
     image: matter-deadlines
     pull_policy: build
     command: python -m provider
+    environment:
+      PROVIDER_FAILURE_RATE: "0.2"
+      PROVIDER_TIMEOUT_RATE: "0.1"
+      PROVIDER_WEBHOOK_DELAY_SECONDS: "2"
+      PROVIDER_KEY_RETENTION_SECONDS: "86400"
+      PROVIDER_WEBHOOK_URL: http://web:8000/webhooks/provider/
+      WEBHOOK_SECRET: whsec_insecureDevOnlyWebhookSecretKey0
     healthcheck:
       test: python -c "import urllib.request; urllib.request.urlopen('http://localhost:8080/healthz')"
       interval: 5s

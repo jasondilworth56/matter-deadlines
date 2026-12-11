@@ -17,6 +17,8 @@ x-app: &app
     PROVIDER_BASE_URL: http://provider:8080
     PROVIDER_API_KEY: insecure-dev-only-provider-key
     WEBHOOK_SECRET: whsec_insecureDevOnlyWebhookSecretKey0
+    DEMO_MODE: "True"
+    DEMO_PASSWORD: harrow-finch-demo
   depends_on:
     migrate:
       condition: service_completed_successfully
@@ -48,7 +50,7 @@ services:
 
   migrate:
     <<: *app
-    command: sh -c "python manage.py migrate --no-input && python manage.py sync_bank_holidays"
+    command: sh -c "python manage.py migrate --no-input && python manage.py sync_bank_holidays && python manage.py seed_demo"
     depends_on:
       db:
         condition: service_healthy

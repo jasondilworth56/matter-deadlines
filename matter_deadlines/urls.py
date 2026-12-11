@@ -5,6 +5,7 @@ from .views import healthz
 
 urlpatterns: list[URLPattern | URLResolver] = [
     path("healthz", healthz),
+    path("api/", include("demo.urls")),
     path("api/", include("calendars.urls")),
     path("api/", include("matters.urls")),
     path("api/", include("deadlines.urls")),

@@ -6,7 +6,7 @@ from django.db import models
 
 from matters.models import Matter
 
-from .managers import DeadlineQuerySet
+from .managers import DeadlineQuerySet, ReminderQuerySet
 
 if TYPE_CHECKING:
     from django.db.models.manager import RelatedManager
@@ -75,11 +75,12 @@ class Reminder(models.Model):
         max_length=10, choices=ReminderStatus.choices, default=ReminderStatus.SCHEDULED
     )
 
-    objects = models.Manager["Reminder"]()
-
     if TYPE_CHECKING:
+        objects: ClassVar[ReminderQuerySet]
         deadline_id: uuid.UUID
         recipient_id: uuid.UUID
+    else:
+        objects = ReminderQuerySet.as_manager()
 
     class Meta:
         constraints = [

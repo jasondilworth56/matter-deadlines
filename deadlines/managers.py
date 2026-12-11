@@ -6,7 +6,7 @@ from django.db import models
 if TYPE_CHECKING:
     from accounts.models import User
 
-    from .models import Deadline  # noqa: F401
+    from .models import Deadline, Reminder  # noqa: F401
 
 
 class DeadlineQuerySet(models.QuerySet["Deadline"]):
@@ -32,3 +32,11 @@ class DeadlineQuerySet(models.QuerySet["Deadline"]):
         if effective_date_to is not None:
             queryset = queryset.filter(effective_date__lte=effective_date_to)
         return queryset
+
+
+class ReminderQuerySet(models.QuerySet["Reminder"]):
+    """Reads of the reminder table."""
+
+    def due(self, now: datetime.datetime) -> Self:
+        """Return the scheduled reminders whose send time has come, oldest first."""
+        return self.filter(status="scheduled", send_at__lte=now).order_by("send_at")

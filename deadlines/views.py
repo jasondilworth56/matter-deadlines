@@ -5,15 +5,17 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from accounts.request_user import RequestUser
+from matter_deadlines.pagination import SendAtCursorPagination
 from matters.models import Matter
 
-from .managers import DeadlineQuerySet
-from .models import Deadline
+from .managers import DeadlineQuerySet, ReminderQuerySet
+from .models import Deadline, Reminder
 from .serializers import (
     DeadlineCreateSerializer,
     DeadlineListQuerySerializer,
     DeadlineSerializer,
     DeadlineUpdateSerializer,
+    ReminderSerializer,
 )
 from .services import DeadlineService
 
@@ -81,3 +83,16 @@ class DeadlineDetailView(generics.RetrieveAPIView):
         body.is_valid(raise_exception=True)
         deadline = DeadlineService.update_deadline(deadline=deadline, **body.validated_data)
         return Response(DeadlineSerializer(deadline).data)
+
+
+class DeadlineReminderListView(generics.ListAPIView):
+    """Lists a deadline's reminders in send order, each with its delivery state."""
+
+    serializer_class = ReminderSerializer
+    pagination_class = SendAtCursorPagination
+
+    def get_queryset(self) -> ReminderQuerySet:
+        """Return the deadline's reminders, or 404 if the user is not on its matter."""
+        deadlines = Deadline.objects.visible_to(RequestUser.of(self.request))
+        deadline = get_object_or_404(deadlines, pk=self.kwargs["deadline_id"])
+        return Reminder.objects.for_deadline(deadline).with_delivery()

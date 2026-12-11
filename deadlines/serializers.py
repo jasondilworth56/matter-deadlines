@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from calendars.serializers import SkippedDaySerializer
+from deliveries.serializers import DeliverySummarySerializer
 
 from .models import DeadlineStatus
 
@@ -39,3 +40,14 @@ class DeadlineSerializer(serializers.Serializer):
     skipped = SkippedDaySerializer(many=True)
     status = serializers.CharField()
     created_at = serializers.DateTimeField()
+
+
+class ReminderSerializer(serializers.Serializer):
+    """A reminder with its delivery, or null if it has not gone out yet."""
+
+    id = serializers.UUIDField()
+    recipient = serializers.UUIDField(source="recipient_id")
+    offset_days = serializers.IntegerField()
+    send_at = serializers.DateTimeField()
+    status = serializers.CharField()
+    delivery = DeliverySummarySerializer(allow_null=True)

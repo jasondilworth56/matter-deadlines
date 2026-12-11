@@ -40,3 +40,11 @@ class ReminderQuerySet(models.QuerySet["Reminder"]):
     def due(self, now: datetime.datetime) -> Self:
         """Return the scheduled reminders whose send time has come, oldest first."""
         return self.filter(status="scheduled", send_at__lte=now).order_by("send_at")
+
+    def for_deadline(self, deadline: "Deadline") -> Self:
+        """Return the reminders of one deadline."""
+        return self.filter(deadline=deadline)
+
+    def with_delivery(self) -> Self:
+        """Load each reminder's delivery, if any, in the same query."""
+        return self.select_related("delivery")

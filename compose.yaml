@@ -1,0 +1,76 @@
+# Dev and demo stack only. The secrets below are dev-only defaults, and the
+# settings refuse them when DEBUG is False.
+x-app: &app
+  build: .
+  image: matter-deadlines
+  environment:
+    DEBUG: "True"
+    SECRET_KEY: django-insecure-dev-only-compose-secret-key
+    ALLOWED_HOSTS: localhost,127.0.0.1
+    POSTGRES_DB: matter_deadlines
+    POSTGRES_USER: matter_deadlines
+    POSTGRES_PASSWORD: matter_deadlines
+    POSTGRES_HOST: db
+    CELERY_BROKER_URL: redis://redis:6379/0
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+    redis:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: matter_deadlines
+      POSTGRES_USER: matter_deadlines
+      POSTGRES_PASSWORD: matter_deadlines
+    ports:
+      - 127.0.0.1:55433:5432
+    healthcheck:
+      test: pg_isready -U matter_deadlines -d matter_deadlines
+      interval: 2s
+      retries: 15
+
+  redis:
+    image: redis:8-alpine
+    ports:
+      - 127.0.0.1:56379:6379
+    healthcheck:
+      test: redis-cli ping
+      interval: 2s
+      retries: 15
+
+  migrate:
+    <<: *app
+    command: python manage.py migrate --no-input
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    <<: *app
+    command: python manage.py runserver 0.0.0.0:8000
+    ports:
+      - 127.0.0.1:8000:8000
+    healthcheck:
+      test: python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"
+      interval: 5s
+      retries: 10
+
+  worker:
+    <<: *app
+    command: celery -A matter_deadlines worker --loglevel=info
+
+  beat:
+    <<: *app
+    command: celery -A matter_deadlines beat --loglevel=info --schedule /tmp/celerybeat-schedule
+
+  provider:
+    build: .
+    image: matter-deadlines
+    command: python -m provider
+    healthcheck:
+      test: python -c "import urllib.request; urllib.request.urlopen('http://localhost:8080/healthz')"
+      interval: 5s
+      retries: 10

@@ -7,6 +7,7 @@ dependencies = [
     "celery[redis]>=5.7.0",
     "django>=6.1.4",
     "djangorestframework>=3.18.3",
+    "drf-spectacular[sidecar]>=0.30.0",
     "psycopg[binary]>=3.3.10",
     "requests>=2.34.2",
 ]
@@ -16,6 +17,9 @@ package = false
 
 [dependency-groups]
 dev = [
+    "basedpyright>=1.40.2",
+    "django-types>=0.25.0",
+    "djangorestframework-types>=0.9.0",
     "pytest>=9.2.0",
     "pytest-django>=4.14.0",
     "responses>=0.26.3",
@@ -33,3 +37,12 @@ select = ["E", "F", "W", "I", "B", "UP", "DJ"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "matter_deadlines.settings"
+testpaths = ["tests"]
+addopts = "--strict-markers"
+
+[tool.basedpyright]
+pythonVersion = "3.13"
+venvPath = "."
+venv = ".venv"
+typeCheckingMode = "standard"
+exclude = [".venv", "**/migrations"]

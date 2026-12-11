@@ -12,6 +12,7 @@ x-app: &app
     POSTGRES_PASSWORD: matter_deadlines
     POSTGRES_HOST: db
     CELERY_BROKER_URL: redis://redis:6379/0
+    PROBLEM_TYPE_BASE_URL: http://localhost:8000/problems/
   depends_on:
     migrate:
       condition: service_completed_successfully

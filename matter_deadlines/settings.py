@@ -36,7 +36,11 @@ ALLOWED_HOSTS = [host for host in os.environ.get("ALLOWED_HOSTS", "").split(",")
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
+    "django.contrib.staticfiles",
     "rest_framework",
+    "rest_framework.authtoken",
+    "drf_spectacular",
+    "drf_spectacular_sidecar",
     "accounts",
     "matters",
     "deadlines",
@@ -50,6 +54,16 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = "matter_deadlines.urls"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "APP_DIRS": True,
+    }
+]
+
+STATIC_URL = "static/"
+
 WSGI_APPLICATION = "matter_deadlines.wsgi.application"
 
 DATABASES = {
@@ -65,6 +79,8 @@ DATABASES = {
 
 CELERY_BROKER_URL = require_env("CELERY_BROKER_URL")
 
+PROBLEM_TYPE_BASE_URL = require_env("PROBLEM_TYPE_BASE_URL")
+
 AUTH_USER_MODEL = "accounts.User"
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -78,3 +94,20 @@ LANGUAGE_CODE = "en-gb"
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.TokenAuthentication"],
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "DEFAULT_PAGINATION_CLASS": "matter_deadlines.pagination.CreatedAtCursorPagination",
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "EXCEPTION_HANDLER": "matter_deadlines.problems.problem_exception_handler",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "matter-deadlines API",
+    "DESCRIPTION": "Legal matter deadlines, rolled to UK working days, with reminders sent once.",
+    "VERSION": "0.1.0",
+    "SWAGGER_UI_DIST": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+}

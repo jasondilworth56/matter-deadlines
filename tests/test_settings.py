@@ -17,6 +17,7 @@ def run_django_check(**env_overrides: str) -> subprocess.CompletedProcess[str]:
         "POSTGRES_PASSWORD": "unused-by-check",
         "POSTGRES_HOST": "localhost",
         "CELERY_BROKER_URL": "redis://localhost:6379/0",
+        "PROBLEM_TYPE_BASE_URL": "http://localhost:8000/problems/",
         "ALLOWED_HOSTS": "localhost",
         **env_overrides,
     }

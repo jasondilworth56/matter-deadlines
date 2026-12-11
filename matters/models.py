@@ -11,6 +11,8 @@ from .managers import MatterQuerySet
 if TYPE_CHECKING:
     from django.db.models.manager import RelatedManager
 
+    from deadlines.models import Deadline
+
 
 class MatterStatus(models.TextChoices):
     """Whether a matter is still active."""
@@ -41,6 +43,7 @@ class Matter(models.Model):
     if TYPE_CHECKING:
         objects: ClassVar[MatterQuerySet]
         memberships: RelatedManager["MatterMembership"]
+        deadlines: RelatedManager[Deadline]
     else:
         objects = MatterQuerySet.as_manager()
 

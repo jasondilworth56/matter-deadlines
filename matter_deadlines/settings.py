@@ -1,5 +1,9 @@
-"""Django settings for matter_deadlines. Every value comes from the environment."""
+"""Django settings for matter_deadlines.
 
+Every value that changes between deployments comes from the environment.
+"""
+
+import datetime
 import os
 from pathlib import Path
 
@@ -101,6 +105,10 @@ LANGUAGE_CODE = "en-gb"
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
+
+FIRM_TIME_ZONE = "Europe/London"
+REMINDER_SEND_TIME = datetime.time(9, 0)
+REMINDER_OFFSET_DAYS = (5, 1, 0)
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.TokenAuthentication"],

@@ -18,6 +18,8 @@ def run_django_check(**env_overrides: str) -> subprocess.CompletedProcess[str]:
         "POSTGRES_HOST": "localhost",
         "CELERY_BROKER_URL": "redis://localhost:6379/0",
         "PROBLEM_TYPE_BASE_URL": "http://localhost:8000/problems/",
+        "PROVIDER_BASE_URL": "http://localhost:8080",
+        "PROVIDER_API_KEY": "test-provider-key",
         "ALLOWED_HOSTS": "localhost",
         **env_overrides,
     }
@@ -61,3 +63,15 @@ def test_settings_refuse_to_start_when_a_required_variable_is_missing() -> None:
     assert result.returncode != 0
     assert "SECRET_KEY" in result.stderr
     assert "ImproperlyConfigured" in result.stderr
+
+
+def test_settings_refuse_a_dev_provider_key_when_debug_is_off() -> None:
+    """The compose provider key is dev-only, so production mode refuses it."""
+    result = run_django_check(
+        DEBUG="False",
+        SECRET_KEY=REAL_SECRET_KEY,
+        PROVIDER_API_KEY="insecure-dev-only-provider-key",
+    )
+
+    assert result.returncode != 0
+    assert "PROVIDER_API_KEY" in result.stderr

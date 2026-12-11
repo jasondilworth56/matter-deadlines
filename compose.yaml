@@ -14,6 +14,8 @@ x-app: &app
     POSTGRES_HOST: db
     CELERY_BROKER_URL: redis://redis:6379/0
     PROBLEM_TYPE_BASE_URL: http://localhost:8000/problems/
+    PROVIDER_BASE_URL: http://provider:8080
+    PROVIDER_API_KEY: insecure-dev-only-provider-key
   depends_on:
     migrate:
       condition: service_completed_successfully

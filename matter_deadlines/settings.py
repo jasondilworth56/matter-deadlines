@@ -88,9 +88,20 @@ CELERY_BEAT_SCHEDULE = {
         "task": "calendars.tasks.sync_bank_holidays",
         "schedule": crontab(hour=3, minute=0),
     },
+    "dispatch-due-reminders": {
+        "task": "deliveries.tasks.dispatch_due_reminders",
+        "schedule": 60.0,
+    },
+    "requeue-stuck-deliveries": {
+        "task": "deliveries.tasks.requeue_stuck_deliveries",
+        "schedule": 300.0,
+    },
 }
 
 PROBLEM_TYPE_BASE_URL = require_env("PROBLEM_TYPE_BASE_URL")
+
+PROVIDER_BASE_URL = require_env("PROVIDER_BASE_URL")
+PROVIDER_API_KEY = require_secret("PROVIDER_API_KEY", debug=DEBUG)
 
 AUTH_USER_MODEL = "accounts.User"
 

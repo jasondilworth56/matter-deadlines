@@ -1,4 +1,8 @@
+from typing import TYPE_CHECKING, ClassVar
+
 from django.db import models
+
+from .managers import BankHolidayQuerySet
 
 
 class Division(models.TextChoices):
@@ -16,7 +20,12 @@ class BankHoliday(models.Model):
     date = models.DateField()
     title = models.CharField(max_length=200)
 
-    objects = models.Manager["BankHoliday"]()
+    # The type stubs cannot see QuerySet methods through as_manager(). A manager
+    # passes every QuerySet method through, so the checker sees the QuerySet.
+    if TYPE_CHECKING:
+        objects: ClassVar[BankHolidayQuerySet]
+    else:
+        objects = BankHolidayQuerySet.as_manager()
 
     class Meta:
         constraints = [

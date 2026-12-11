@@ -12,13 +12,13 @@ CHRISTMAS_SCENARIO_NOW = datetime.datetime(2026, 12, 10, 10, 0, tzinfo=datetime.
 @pytest.fixture
 def priya(db: None) -> User:
     """An associate who creates matters."""
-    return User.objects.create_user(username="priya")
+    return User.objects.create_user(username="priya", email="priya@harrowfinch.example")
 
 
 @pytest.fixture
 def tom(db: None) -> User:
     """A paralegal whom Priya adds to her matters."""
-    return User.objects.create_user(username="tom")
+    return User.objects.create_user(username="tom", email="tom@harrowfinch.example")
 
 
 @pytest.fixture

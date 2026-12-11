@@ -1,62 +1,12 @@
 from collections.abc import Callable
-from typing import Any
 
-import pytest
 from pytest_django import DjangoAssertNumQueries
 from rest_framework.test import APIClient
 
 from accounts.models import User
 from matters.models import Matter
 
-MATTERS_URL = "/api/matters/"
-
-
-@pytest.fixture
-def priya(db: None) -> User:
-    """An associate who creates matters."""
-    return User.objects.create_user(username="priya")
-
-
-@pytest.fixture
-def tom(db: None) -> User:
-    """A paralegal whom Priya adds to her matters."""
-    return User.objects.create_user(username="tom")
-
-
-@pytest.fixture
-def outsider(db: None) -> User:
-    """A user who is a member of no matter."""
-    return User.objects.create_user(username="martin")
-
-
-@pytest.fixture
-def client_for() -> Callable[[User], APIClient]:
-    """Return an API client signed in as the given user."""
-
-    def make_client(user: User) -> APIClient:
-        client = APIClient()
-        client.force_authenticate(user)
-        return client
-
-    return make_client
-
-
-def matter_body(**overrides: Any) -> dict[str, Any]:
-    """A valid create body for the Christmas scenario matter."""
-    return {
-        "reference": "HF-2026-0142",
-        "title": "Acme Ltd v Northwind plc",
-        "jurisdiction": "england-and-wales",
-        "members": [],
-        **overrides,
-    }
-
-
-def create_matter(client: APIClient, **overrides: Any) -> dict[str, Any]:
-    """Create a matter through the API and return the response body."""
-    response = client.post(MATTERS_URL, matter_body(**overrides), format="json")
-    assert response.status_code == 201, response.json()
-    return response.json()
+from .api_helpers import MATTERS_URL, create_matter, matter_body
 
 
 def test_creating_a_matter_makes_the_creator_owner_and_listed_users_members(
